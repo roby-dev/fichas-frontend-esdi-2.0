@@ -1,3 +1,4 @@
+import { caregiverAccessGuard } from '@/core/guards/caregiver-access.guard';
 import { committeeGuard } from '@/core/guards/committee.guard';
 import { ADMIN_ROUTES } from './admin.routes';
 import { LAYOUT_ROUTES } from './layout.routes';
@@ -11,12 +12,12 @@ describe('caregiver management route seams', () => {
     expect(route?.loadComponent).toBeDefined();
   });
 
-  it('adds a user or AT lazy route that keeps the committee guard convention', () => {
+  it('adds a user or AT lazy route that keeps the committee guard convention and requires the admin or AT role', () => {
     const route = USER_ROUTES.find((item) => item.path === 'caregiver-management');
 
     expect(route).toBeDefined();
     expect(route?.loadComponent).toBeDefined();
-    expect(route?.canActivate).toEqual([committeeGuard]);
+    expect(route?.canActivate).toEqual([caregiverAccessGuard, committeeGuard]);
   });
 
   it('adds public self-service before wildcard without authenticated guards or layouts', () => {

@@ -11,7 +11,7 @@
 - **CommunityHall (Local Comunal)**: Donde asisten los niños. Cuelga directamente de `Committee` (no de la membresía).
 - **AlertChild / AlertSignals**: Carga masiva de niños con señales de alerta basadas en edad.
 - **Person**: Registro de persona (nombre, email, teléfono, fecha de nacimiento).
-- **User**: Usuario autenticado (email, roles: `admin` | `user`).
+- **User**: Usuario autenticado (email, roles: `admin` | `user` | `AT`).
 
 ### Relationship chain
 ```
@@ -156,6 +156,17 @@ Los layouts (`user-layout`, `admin-layout`) manejan la carga inicial con:
 4. `AuthService.getDecodedToken()` decodifica el JWT (sin verificar firma — el backend valida)
 5. Roles en el payload: `{ email, roles: string[], exp, mustChangePassword? }`
 6. `AuthGuard` verifica `isLoggedIn()` y `!isTokenExpired()`
+
+## Roles
+
+| Rol | Alcance |
+|---|---|
+| `admin` | Acceso total. Rutas bajo `/admin`. |
+| `user` | Usuario regular. Ve niños y locales de los comités a los que pertenece. |
+| `AT` | Acompañante técnico. Igual que `user` y además gestiona madres cuidadoras (`caregiver-management`). |
+
+- El backend exige `admin` o `AT` en los endpoints de cuidadoras; el frontend lo refleja con `caregiverAccessGuard` y ocultando la entrada del menú (`filterUserMenuItems`).
+- `AuthService.isTechnicalCompanion()` indica si el usuario tiene el rol `AT`.
 
 ## WebSocket
 

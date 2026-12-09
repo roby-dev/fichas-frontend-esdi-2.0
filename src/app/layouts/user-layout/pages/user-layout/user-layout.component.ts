@@ -9,6 +9,7 @@ import { CommunityHallState } from '@/features/community-halls/states/community-
 import { UserState } from '@/features/users/states/user.state';
 import { HeaderItem } from '@/layouts/shared/interfaces/header-item.interface';
 import { MenuItem } from '@/layouts/shared/interfaces/menu-item.interface';
+import { filterUserMenuItems } from '@/layouts/user-layout/utils/menu-visibility';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { switchMap, finalize, Observable, forkJoin, EMPTY, catchError, throwError } from 'rxjs';
@@ -39,7 +40,7 @@ export default class UserLayoutComponent {
   readonly userState = inject(UserState);
   readonly adminCommitteeState = inject(AdminCommitteeState);
 
-  menuItems = signal<MenuItem[]>([
+  private readonly allMenuItems: MenuItem[] = [
     {
       title: 'Resumen',
       icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
@@ -92,7 +93,14 @@ export default class UserLayoutComponent {
     //   ],
     //   expanded: false
     // }
-  ]);
+  ];
+
+  menuItems = signal<MenuItem[]>(
+    filterUserMenuItems(
+      this.allMenuItems,
+      this.authService.isAdmin() || this.authService.isTechnicalCompanion(),
+    ),
+  );
 
   headerItems = signal<HeaderItem[]>([
     {

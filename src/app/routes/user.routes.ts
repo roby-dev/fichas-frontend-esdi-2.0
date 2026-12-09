@@ -1,3 +1,4 @@
+import { caregiverAccessGuard } from '@/core/guards/caregiver-access.guard';
 import { committeeGuard } from '@/core/guards/committee.guard';
 import { Routes } from '@angular/router';
 
@@ -23,7 +24,7 @@ export const USER_ROUTES: Routes = [
   },
   {
     path: 'caregiver-management',
-    canActivate: [committeeGuard],
+    canActivate: [caregiverAccessGuard, committeeGuard],
     loadComponent: () => import('@/features/caregiver-management/pages/caregiver-management/caregiver-management.component'),
   },
   {

@@ -143,7 +143,7 @@ export default class UserLayoutComponent {
         },
         error: (err) => {
           console.error('Ocurrió un error durante la carga inicial:', err);
-          this.router.navigate(['/admin/committee']);
+          this.router.navigate([this.committeeSelectorRoute()]);
         },
       });
   }
@@ -160,11 +160,26 @@ export default class UserLayoutComponent {
     }
   }
 
+  private committeeSelectorRoute(): string {
+    return this.authService.isAdmin() ? '/admin/committee' : '/user/committee';
+  }
+
+  private autoSelectSingleCommittee(): string | null {
+    if (this.authService.isAdmin()) return null;
+
+    const memberships = this.committeeState.userCommittees();
+    if (memberships.length !== 1) return null;
+
+    this.committeeState.setCommittee(memberships[0].committee);
+    this.router.navigate(['/user/dashboard']);
+    return memberships[0].committee.id;
+  }
+
   private loadCommitteeDetailsFromStorage(): Observable<any> {
-    const committeeId = localStorage.getItem(COMMITTEE_ID_KEY);
+    const committeeId = localStorage.getItem(COMMITTEE_ID_KEY) ?? this.autoSelectSingleCommittee();
 
     if (!committeeId) {
-      this.router.navigate(['/admin/committee']);
+      this.router.navigate([this.committeeSelectorRoute()]);
       return EMPTY;
     }
 
@@ -174,7 +189,7 @@ export default class UserLayoutComponent {
         return forkJoin([this.communityHallState.loadCommunityHalls(), this.childrenState.loadChildren()]);
       }),
       catchError((error) => {
-        this.router.navigate(['/admin/committee']);
+        this.router.navigate([this.committeeSelectorRoute()]);
         return throwError(() => new Error('Error al cargar el comité por ID'));
       })
     );

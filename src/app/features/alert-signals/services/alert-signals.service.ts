@@ -11,24 +11,24 @@ import { AlertSignalChild } from '../interfaces/alert-signal-child.interface';
 })
 export class AlertSignalsService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiUrl}/api/v1/alert-child`;
+  private readonly baseUrl = `${environment.apiUrl}/api/v1/children`;
 
   bulkUpdate(request: BulkUpdateRequest): Observable<HttpEvent<BulkUpdateResponse>> {
     const fd = new FormData();
     fd.append('file', request.file);
     fd.append('committeeId', request.committeeId);
 
-    return this.http.post<BulkUpdateResponse>(`${this.baseUrl}/bulk-update`, fd, {
+    return this.http.post<BulkUpdateResponse>(`${this.baseUrl}/import-excel`, fd, {
       reportProgress: true,
       observe: 'events',
     });
   }
 
   getAlertSignals(): Observable<AlertSignalChild[]> {
-    return this.http.get<AlertSignalChild[]>(this.baseUrl);
+    return this.http.get<AlertSignalChild[]>(`${this.baseUrl}/alert-signals`);
   }
 
   getAlertSignalsByCommittee(committeeCode: string): Observable<AlertSignalChild[]> {
-    return this.http.get<AlertSignalChild[]>(`${this.baseUrl}/committee/${committeeCode}`);
+    return this.http.get<AlertSignalChild[]>(`${this.baseUrl}/alert-signals/committee/${committeeCode}`);
   }
 }

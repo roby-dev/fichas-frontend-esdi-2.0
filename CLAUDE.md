@@ -9,7 +9,7 @@
 - **Committee (Comité de gestión)**: Catálogo de comités. Relación con usuarios vía `CommitteeMembership`.
 - **CommitteeMembership**: Junction table — asigna usuarios a comités. Backend ya migró desde el viejo `ManagementCommittee`.
 - **CommunityHall (Local Comunal)**: Donde asisten los niños. Cuelga directamente de `Committee` (no de la membresía).
-- **AlertChild / AlertSignals**: Carga masiva de niños con señales de alerta basadas en edad.
+- **AlertSignals**: Carga masiva de niños desde Excel y señales de alerta basadas en edad. Se sirven desde `/api/v1/children` (`import-excel`, `alert-signals`); no hay colección aparte.
 - **Person**: Registro de persona (nombre, email, teléfono, fecha de nacimiento).
 - **User**: Usuario autenticado (email, roles: `admin` | `user` | `AT`).
 

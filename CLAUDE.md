@@ -152,10 +152,12 @@ Los layouts (`user-layout`, `admin-layout`) manejan la carga inicial con:
 
 1. Login → `AuthorizationService.login()` → tokens en `localStorage`
 2. `AuthTokenInterceptor` agrega `Authorization: Bearer` a todas las requests (excepto `/auth/login`)
-3. `RefreshTokenInterceptor` renueva automáticamente si recibe 401
+3. `RefreshTokenInterceptor` renueva automáticamente si recibe 401 (`TokenRefreshService` comparte una única renovación entre peticiones concurrentes y no actúa sobre `/auth/login`). Solo cierra la sesión si falla la renovación; un error del reintento llega intacto al llamador
 4. `AuthService.getDecodedToken()` decodifica el JWT (sin verificar firma — el backend valida)
 5. Roles en el payload: `{ email, roles: string[], exp, mustChangePassword? }`
-6. `AuthGuard` verifica `isLoggedIn()` y `!isTokenExpired()`
+6. `AuthGuard` exige token; un access token vencido se permite mientras exista refresh token (la primera petición lo renueva). Vencido y sin refresh token: `SessionService.clear()` y redirección a `/auth/login`
+7. `SessionService.clear()` es el único punto de cierre de sesión (logout y fallo de renovación): borra tokens, claves de comité y todos los estados
+8. Orden de interceptores (`API_INTERCEPTORS`): `auth-token` → `error` → `refresh`, para que un 401 renovable no muestre snackbar
 
 ## Roles
 

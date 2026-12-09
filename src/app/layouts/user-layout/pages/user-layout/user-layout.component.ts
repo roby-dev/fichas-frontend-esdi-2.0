@@ -109,10 +109,6 @@ export default class UserLayoutComponent {
       title: 'Cambiar comité',
       route: '/user/committee',
     },
-    {
-      title: 'Cambiar local',
-      route: '/user/community-halls',
-    },
   ]);
 
   toggleSidebar(): void {

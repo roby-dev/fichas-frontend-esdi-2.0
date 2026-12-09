@@ -94,6 +94,13 @@ describe('HeaderComponent committee switcher', () => {
     expect(fixture.nativeElement.textContent).toContain('Comité: Comité Norte');
   });
 
+  it('does not render a notifications bell or a fake unread count', () => {
+    const fixture = createHeader({ admin: false, memberships: [north, south] });
+
+    expect(fixture.nativeElement.querySelector('[aria-label="Notifications"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.bg-red-500')).toBeNull();
+  });
+
   it('shows no committee information to an admin', () => {
     const fixture = createHeader({ admin: true, memberships: [north, south] });
 

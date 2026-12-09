@@ -30,7 +30,6 @@ export class HeaderComponent {
 
   toggleSidebarEvent = output<void>();
   committeeName = input<string>();
-  unreadNotifications = 3;
 
   dropdownOpen = signal(false);
   committeeListOpen = signal(false);

@@ -181,6 +181,40 @@ describe('caregiver attendance schedules and marking', () => {
     expect(typeof request.validFrom).toBe('string');
   });
 
+  it('starts the schedule form with the given initial hall and keeps it editable', async () => {
+    const doubles = setupProviders();
+    await TestBed.configureTestingModule({
+      imports: [ScheduleVersionFormComponent],
+      providers: [{ provide: CaregiverScheduleState, useValue: doubles.scheduleState }],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ScheduleVersionFormComponent);
+    fixture.componentRef.setInput('halls', [hall]);
+    fixture.componentRef.setInput('initialHallId', 'hall-1');
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.selectedHallId()).toBe('hall-1');
+    expect(fixture.nativeElement.querySelector('select').value).toBe('hall-1');
+
+    fixture.componentInstance.selectedHallId.set('');
+
+    expect(fixture.componentInstance.selectedHallId()).toBe('');
+  });
+
+  it('starts the schedule form without a hall when no initial hall is given', async () => {
+    const doubles = setupProviders();
+    await TestBed.configureTestingModule({
+      imports: [ScheduleVersionFormComponent],
+      providers: [{ provide: CaregiverScheduleState, useValue: doubles.scheduleState }],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ScheduleVersionFormComponent);
+    fixture.componentRef.setInput('halls', [hall]);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.selectedHallId()).toBe('');
+  });
+
   it('submits caregiver local assignments through the toolbar transfer', async () => {
     const doubles = setupProviders();
     await TestBed.configureTestingModule({

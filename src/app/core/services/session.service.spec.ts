@@ -15,8 +15,10 @@ import { CommitteeState } from '@/features/committees/states/committee.state';
 import { AdminCommunityHallState } from '@/features/community-halls/states/admin-community-hall.state';
 import { CommunityHallState } from '@/features/community-halls/states/community-hall.state';
 import { UserState } from '@/features/users/states/user.state';
+import { ActiveHallState } from '@/features/community-halls/states/active-hall.state';
 import {
   ACCESS_TOKEN_KEY,
+  ACTIVE_HALL_KEY_PREFIX,
   COMMITTEE_CODE_KEY,
   COMMITTEE_ID_KEY,
   COMMITTEE_NAME_KEY,
@@ -79,6 +81,25 @@ describe('SessionService.clear', () => {
   });
 });
 
+describe('SessionService.clear remembered halls', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  });
+
+  afterEach(() => localStorage.clear());
+
+  it('removes every remembered hall on logout', () => {
+    localStorage.setItem(`${ACTIVE_HALL_KEY_PREFIX}c-1`, 'h-2');
+    localStorage.setItem(`${ACTIVE_HALL_KEY_PREFIX}c-2`, 'h-4');
+
+    TestBed.inject(SessionService).clear();
+
+    expect(localStorage.getItem(`${ACTIVE_HALL_KEY_PREFIX}c-1`)).toBeNull();
+    expect(localStorage.getItem(`${ACTIVE_HALL_KEY_PREFIX}c-2`)).toBeNull();
+  });
+});
+
 describe('SessionService.clearCommitteeScope', () => {
   let session: SessionService;
 
@@ -116,6 +137,21 @@ describe('SessionService.clearCommitteeScope', () => {
     session.clearCommitteeScope();
 
     admin.forEach((spy) => expect(spy).not.toHaveBeenCalled());
+  });
+
+  it('keeps the remembered halls and leaves the active hall empty until the new halls load', () => {
+    localStorage.setItem(`${ACTIVE_HALL_KEY_PREFIX}c-1`, 'h-2');
+    const committeeState = TestBed.inject(CommitteeState);
+    const hallState = TestBed.inject(CommunityHallState);
+    const active = TestBed.inject(ActiveHallState);
+    committeeState.committee.set({ id: 'c-1', name: 'Comité Norte', committeeId: 'CG-1' });
+    hallState.communityHalls.set([{ id: 'h-2' } as never, { id: 'h-3' } as never]);
+    expect(active.hallId()).toBe('h-2');
+
+    session.clearCommitteeScope();
+
+    expect(active.hallId()).toBeNull();
+    expect(localStorage.getItem(`${ACTIVE_HALL_KEY_PREFIX}c-1`)).toBe('h-2');
   });
 
   it('keeps tokens, the user and the committee selection', () => {

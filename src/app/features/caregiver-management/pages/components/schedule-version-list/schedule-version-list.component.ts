@@ -4,6 +4,7 @@ import { switchMap } from 'rxjs';
 import { ButtonComponent } from '@/features/shared/components/button/button.component';
 import { ModalComponent } from '@/features/shared/components/modal/modal.component';
 import { CommunityHall } from '@/features/community-halls/interfaces/community.interface';
+import { ActiveHallState } from '@/features/community-halls/states/active-hall.state';
 import { AdminCommunityHallState } from '@/features/community-halls/states/admin-community-hall.state';
 import { CommunityHallState } from '@/features/community-halls/states/community-hall.state';
 import { CopyScheduleVersionRequest, ScheduleVersionResponse } from '../../../interfaces/caregiver-schedule.interface';
@@ -23,6 +24,7 @@ const DAY_LABELS = ['D', 'L', 'M', 'Mi', 'J', 'V', 'S'];
 export class ScheduleVersionListComponent implements OnInit {
   private readonly adminHallState = inject(AdminCommunityHallState);
   private readonly userHallState = inject(CommunityHallState);
+  private readonly activeHall = inject(ActiveHallState);
   readonly scheduleState = inject(CaregiverScheduleState);
 
   mode = input.required<CaregiverManagementMode>();
@@ -33,6 +35,7 @@ export class ScheduleVersionListComponent implements OnInit {
   halls = computed(() => this.mode() === 'admin' ? this.adminHallState.communityHalls() : this.userHallState.communityHalls());
   hallsAreLoading = computed(() => this.mode() === 'admin' ? this.adminHallState.isLoading() : this.userHallState.isLoading());
   versions = computed(() => this.scheduleState.versions());
+  initialHallId = computed(() => (this.mode() === 'admin' ? '' : (this.activeHall.hallId() ?? '')));
 
   ngOnInit(): void {
     this.loadHalls();

@@ -9,6 +9,7 @@ import { AdminChildrenState } from '@/features/children/states/admin-children.st
 import { ChildrenState } from '@/features/children/states/children.state';
 import { AdminCommitteeState } from '@/features/committees/states/admin-committee.state';
 import { CommitteeState } from '@/features/committees/states/committee.state';
+import { ActiveHallState } from '@/features/community-halls/states/active-hall.state';
 import { AdminCommunityHallState } from '@/features/community-halls/states/admin-community-hall.state';
 import { CommunityHallState } from '@/features/community-halls/states/community-hall.state';
 import { UserState } from '@/features/users/states/user.state';
@@ -47,7 +48,9 @@ const ADMIN_STATES: ResettableState[] = [
   AdminCaregiverState,
 ];
 
-const RESETTABLE_STATES: ResettableState[] = [...COMMITTEE_SCOPED_STATES, ...ADMIN_STATES];
+const SESSION_ONLY_STATES: ResettableState[] = [ActiveHallState];
+
+const RESETTABLE_STATES: ResettableState[] = [...COMMITTEE_SCOPED_STATES, ...ADMIN_STATES, ...SESSION_ONLY_STATES];
 
 /**
  * Cierra la sesión local: borra tokens, comité seleccionado y el estado de cada feature.

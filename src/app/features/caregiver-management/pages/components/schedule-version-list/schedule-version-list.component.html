@@ -55,7 +55,7 @@
 
   @if (isFormOpen()) {
     <app-modal title="Nuevo horario" size="xl" (closed)="isFormOpen.set(false)">
-      <app-schedule-version-form [halls]="halls()" (saved)="onScheduleSaved()" />
+      <app-schedule-version-form [halls]="halls()" [initialHallId]="initialHallId()" (saved)="onScheduleSaved()" />
     </app-modal>
   }
 

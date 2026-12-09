@@ -2,18 +2,19 @@
 
 <ul class="space-y-2">
   @for(membership of committeeState.userCommittees(); track membership.id) {
-  <li
-    (click)="selectCommittee(membership)"
-    class="cursor-pointer px-4 py-2 rounded-lg border transition"
-    [ngClass]="{
-      'bg-blue-500 text-white font-semibold':
-        committeeState.committee() && committeeState.committee()!.id === membership.committee.id
-    }"
-  >
-    {{ membership.committee.name }}
-    @if(committeeState.committee() && committeeState.committee()!.id === membership.committee.id) {
-    <span class="text-sm text-white"> (Seleccionado)</span>
-    }
+  <li>
+    <button
+      type="button"
+      (click)="selectCommittee(membership)"
+      class="w-full text-left cursor-pointer px-4 py-2 rounded-lg border transition"
+      [attr.aria-current]="isActive(membership) ? 'true' : null"
+      [ngClass]="{ 'bg-blue-500 text-white font-semibold': isActive(membership) }"
+    >
+      {{ membership.committee.name }}
+      @if(isActive(membership)) {
+      <span class="text-sm text-white"> (Seleccionado)</span>
+      }
+    </button>
   </li>
   }@empty {
   <li>No hay comités disponibles.</li>

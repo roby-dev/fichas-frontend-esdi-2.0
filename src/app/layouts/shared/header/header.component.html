@@ -11,15 +11,47 @@
       </svg>
     </button>
 
-    <div class="text-sm text-gray-600">
+    <div class="relative text-sm text-gray-600" (keydown.escape)="closeCommitteeList()">
+      @if(!authService.isAdmin()){ @if(committeeName() && canSwitchCommittee()) {
+      <button
+        type="button"
+        class="flex items-center text-gray-900 font-medium cursor-pointer focus:outline-none"
+        aria-label="Cambiar comité"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="committeeListOpen()"
+        (click)="toggleCommitteeList()"
+      >
+        Comité: {{ committeeName() }}
+        <svg class="w-4 h-4 ml-1 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </button>
+      @if(committeeListOpen()) {
+      <ul role="menu" class="absolute left-0 mt-2 min-w-56 bg-white rounded-md shadow-lg py-1 z-50 animate-fade-in">
+        @for(membership of committeeState.userCommittees(); track membership.id) {
+        <li role="none">
+          <button
+            type="button"
+            role="menuitem"
+            class="w-full text-left block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
+            [class.font-semibold]="isActiveCommittee(membership)"
+            [attr.aria-current]="isActiveCommittee(membership) ? 'true' : null"
+            (click)="switchCommittee(membership)"
+          >
+            {{ membership.committee.name }}
+          </button>
+        </li>
+        }
+      </ul>
+      } }@else{
       <span class="text-gray-900 font-medium">
-        @if(!authService.isAdmin()){ @if(committeeName()) { Comité: {{ committeeName() }}
-        }@else{ No hay comité seleccionado } }
+        @if(committeeName()) { Comité: {{ committeeName() }} }@else{ No hay comité seleccionado }
       </span>
+      } }
     </div>
   </div>
 
-  <!-- Right side: Search, Notifications, User Menu -->
+  <!-- Right side: Search, User Menu -->
   <div class="flex items-center space-x-4">
     <!-- <div class="hidden md:block relative">
       <input type="text" placeholder="Search..."
@@ -29,23 +61,6 @@
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
           d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
       </svg>
-    </div> -->
-
-    <!-- Notifications -->
-    <!-- <div class="relative">
-      <button class="text-gray-600 hover:text-gray-900 focus:outline-none" aria-label="Notifications">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
-          </path>
-        </svg>
-      </button>
-      @if(unreadNotifications > 0) {
-      <div
-        class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-        {{ unreadNotifications }}
-      </div>
-      }
     </div> -->
 
     <!-- User Menu -->

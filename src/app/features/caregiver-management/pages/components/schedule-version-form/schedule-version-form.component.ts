@@ -1,5 +1,5 @@
 import { ServerClockService } from '@/core/services/server-clock.service';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { ButtonComponent } from '@/features/shared/components/button/button.component';
 import { CommunityHall } from '@/features/community-halls/interfaces/community.interface';
 import { CreateScheduleVersionRequest, DayRule, ScheduleBlock, SpecialDay } from '../../../interfaces/caregiver-schedule.interface';
@@ -15,12 +15,13 @@ import { ScheduleSpecialDaysEditorComponent } from '../schedule-special-days-edi
   templateUrl: './schedule-version-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ScheduleVersionFormComponent {
+export class ScheduleVersionFormComponent implements OnInit {
   private readonly serverClock = inject(ServerClockService);
 
   readonly scheduleState = inject(CaregiverScheduleState);
 
   halls = input.required<CommunityHall[]>();
+  initialHallId = input('');
   saved = output<void>();
 
   selectedHallId = signal('');
@@ -39,6 +40,10 @@ export class ScheduleVersionFormComponent {
     { id: 'dias' as const, label: 'Días de la semana', hint: 'Qué días se atiende' },
     { id: 'especiales' as const, label: 'Días especiales', hint: 'Feriados y excepciones' },
   ];
+
+  ngOnInit(): void {
+    this.selectedHallId.set(this.initialHallId());
+  }
 
   setTab(tab: 'general' | 'bloques' | 'dias' | 'especiales'): void {
     this.activeTab.set(tab);

@@ -1,7 +1,8 @@
 import { ServerClockService } from '@/core/services/server-clock.service';
 import { CaregiverManagementMode } from '../../../interfaces/caregiver-management-mode.interface';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { CommunityHall } from '@/features/community-halls/interfaces/community.interface';
+import { ActiveHallState } from '@/features/community-halls/states/active-hall.state';
 import { AdminCommunityHallState } from '@/features/community-halls/states/admin-community-hall.state';
 import { CommunityHallState } from '@/features/community-halls/states/community-hall.state';
 import { CommitteeState } from '@/features/committees/states/committee.state';
@@ -31,6 +32,7 @@ export class ExceptionViewComponent implements OnInit {
   private readonly exceptionState = inject(CaregiverExceptionState);
   private readonly adminHallState = inject(AdminCommunityHallState);
   private readonly userHallState = inject(CommunityHallState);
+  private readonly activeHall = inject(ActiveHallState);
   private readonly committeeState = inject(CommitteeState);
   private readonly caregiverService = inject(CaregiverService);
   private readonly adminState = inject(AdminCaregiverState);
@@ -40,7 +42,10 @@ export class ExceptionViewComponent implements OnInit {
   mode = input.required<CaregiverManagementMode>();
 
   // Filters
-  selectedHallId = signal('');
+  private readonly adminHallId = signal('');
+  readonly selectedHallId = computed(() =>
+    this.mode() === 'admin' ? this.adminHallId() : (this.activeHall.hallId() ?? ''),
+  );
   selectedDate = signal(this.todayString());
 
   // Create modal
@@ -69,14 +74,24 @@ export class ExceptionViewComponent implements OnInit {
     { value: 'justification', label: 'Justificación' },
   ];
 
+  constructor() {
+    effect(() => {
+      if (this.selectedHallId()) untracked(() => this.loadExceptions());
+    });
+  }
+
   ngOnInit(): void {
     this.loadHalls();
     this.loadCaregivers();
   }
 
   onHallChange(event: Event): void {
-    this.selectedHallId.set((event.target as HTMLSelectElement).value);
-    this.loadExceptions();
+    const hallId = (event.target as HTMLSelectElement).value;
+    if (this.mode() === 'admin') {
+      this.adminHallId.set(hallId);
+    } else {
+      this.activeHall.select(hallId);
+    }
   }
 
   onDateChange(event: Event): void {

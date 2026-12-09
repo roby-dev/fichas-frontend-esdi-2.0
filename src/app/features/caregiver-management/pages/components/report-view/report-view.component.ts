@@ -1,7 +1,8 @@
 import { ServerClockService } from '@/core/services/server-clock.service';
 import { CaregiverManagementMode } from '../../../interfaces/caregiver-management-mode.interface';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { CommunityHall } from '@/features/community-halls/interfaces/community.interface';
+import { ActiveHallState } from '@/features/community-halls/states/active-hall.state';
 import { AdminCommunityHallState } from '@/features/community-halls/states/admin-community-hall.state';
 import { CommunityHallState } from '@/features/community-halls/states/community-hall.state';
 import { CommitteeState } from '@/features/committees/states/committee.state';
@@ -24,12 +25,16 @@ export class ReportViewComponent implements OnInit {
   private readonly reportState = inject(CaregiverReportState);
   private readonly adminHallState = inject(AdminCommunityHallState);
   private readonly userHallState = inject(CommunityHallState);
+  private readonly activeHall = inject(ActiveHallState);
   private readonly committeeState = inject(CommitteeState);
   readonly authService = inject(AuthService);
 
   mode = input.required<CaregiverManagementMode>();
 
-  selectedHallId = signal('');
+  private readonly adminHallId = signal('');
+  readonly selectedHallId = computed(() =>
+    this.mode() === 'admin' ? this.adminHallId() : (this.activeHall.hallId() ?? ''),
+  );
   selectedYear = signal(this.serverClock.year());
   selectedMonth = signal(this.serverClock.month());
 
@@ -69,13 +74,23 @@ export class ReportViewComponent implements OnInit {
     ).length ?? 0,
   );
 
+  constructor() {
+    effect(() => {
+      if (this.selectedHallId()) untracked(() => this.loadReport());
+    });
+  }
+
   ngOnInit(): void {
     this.loadHalls();
   }
 
   onHallChange(event: Event): void {
-    this.selectedHallId.set((event.target as HTMLSelectElement).value);
-    this.loadReport();
+    const hallId = (event.target as HTMLSelectElement).value;
+    if (this.mode() === 'admin') {
+      this.adminHallId.set(hallId);
+    } else {
+      this.activeHall.select(hallId);
+    }
   }
 
   onYearChange(event: Event): void {

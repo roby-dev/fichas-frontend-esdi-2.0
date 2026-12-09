@@ -22,9 +22,15 @@ export const LAYOUT_ROUTES: Routes = [
     loadChildren: () => import('./user.routes').then((m) => m.USER_ROUTES),
   },
   {
-    path: 'caregiver-attendance/self-service',
+    path: 'caregiver-management/self-service',
     loadComponent: () =>
-      import('@/features/caregiver-attendance/pages/self-service-caregiver-attendance/self-service-caregiver-attendance.component'),
+      import('@/features/caregiver-management/pages/self-service-attendance/self-service-attendance.component'),
+  },
+  {
+    // Enlace publico anterior (carteles/QR en locales comunales): debe seguir resolviendo.
+    path: 'caregiver-attendance/self-service',
+    redirectTo: 'caregiver-management/self-service',
+    pathMatch: 'full',
   },
   {
     path: '',

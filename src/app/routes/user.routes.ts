@@ -22,9 +22,15 @@ export const USER_ROUTES: Routes = [
     loadComponent: () => import('@/features/community-halls/pages/community-halls/community-halls.component'),
   },
   {
-    path: 'caregiver-attendance',
+    path: 'caregiver-management',
     canActivate: [committeeGuard],
-    loadComponent: () => import('@/features/caregiver-attendance/pages/caregiver-attendance/caregiver-attendance.component'),
+    loadComponent: () => import('@/features/caregiver-management/pages/caregiver-management/caregiver-management.component'),
+  },
+  {
+    // Ruta anterior: se mantiene como redirect para no romper enlaces guardados.
+    path: 'caregiver-attendance',
+    redirectTo: 'caregiver-management',
+    pathMatch: 'full',
   },
   {
     path: 'alert-signals',

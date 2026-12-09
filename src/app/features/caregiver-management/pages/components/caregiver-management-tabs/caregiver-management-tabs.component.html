@@ -1,0 +1,43 @@
+<div class="space-y-4">
+  <!-- Mobile: tira scrolleable horizontal. sm+: wrap normal -->
+  <div
+    role="tablist"
+    aria-label="Secciones de gestión de madres cuidadoras"
+    class="flex gap-2 overflow-x-auto border-b border-gray-200 pb-2 [scrollbar-width:none] sm:flex-wrap sm:overflow-x-visible [&::-webkit-scrollbar]:hidden">
+    @for (tab of tabs; track tab.id) {
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeSection() === tab.id"
+        class="shrink-0 cursor-pointer rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors"
+        [ngClass]="activeSection() === tab.id ? 'bg-blue-500 text-white' : 'text-gray-600 hover:bg-gray-100'"
+        (click)="setSection(tab.id)">
+        {{ tab.label }}
+      </button>
+    }
+  </div>
+
+  @switch (activeSection()) {
+    @case ('caregivers') {
+      <app-caregiver-roster [mode]="mode()" />
+    }
+    @case ('historial') {
+      <app-assignment-history-view [mode]="mode()" />
+    }
+    @case ('horarios') {
+      <app-schedule-version-list [mode]="mode()" />
+    }
+    @case ('asistencias') {
+      <app-assisted-mark-form [mode]="mode()" />
+    }
+    @case ('reportes') {
+      <app-report-view [mode]="mode()" />
+    }
+    @case ('excepciones') {
+      <app-exception-view [mode]="mode()" />
+    }
+    @case ('correcciones') {
+      <app-correction-view [mode]="mode()" />
+    }
+  }
+</div>

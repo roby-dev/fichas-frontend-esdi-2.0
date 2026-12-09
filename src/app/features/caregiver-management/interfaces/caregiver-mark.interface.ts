@@ -1,8 +1,6 @@
 export interface SelfServiceMarkRequest {
   documentType?: string;
   documentNumber: string;
-  localDate?: string;
-  entryTime?: string;
 }
 
 export interface AssistedMarkRequest {

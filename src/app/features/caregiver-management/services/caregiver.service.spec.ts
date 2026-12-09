@@ -102,10 +102,10 @@ describe('CaregiverService', () => {
   });
 
   it('uses mark and exception endpoints with original request bodies', () => {
-    service.selfServiceMark({ documentNumber: '12345678', localDate: '2026-07-01', entryTime: '08:01' }).subscribe();
+    service.selfServiceMark({ documentNumber: '12345678' }).subscribe();
     let req = http.expectOne(`${baseUrl}/marks/self-service`);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body.localDate).toBe('2026-07-01');
+    expect(req.request.body).toEqual({ documentNumber: '12345678' });
     req.flush({});
 
     service.assistedMark({ caregiverId: 'caregiver-1', localDate: '2026-07-01', blockId: 'morning', reason: 'Registro asistido' }).subscribe();

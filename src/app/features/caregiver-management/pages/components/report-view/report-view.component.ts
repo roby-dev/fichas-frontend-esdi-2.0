@@ -1,3 +1,4 @@
+import { ServerClockService } from '@/core/services/server-clock.service';
 import { CaregiverManagementMode } from '../../../interfaces/caregiver-management-mode.interface';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { CommunityHall } from '@/features/community-halls/interfaces/community.interface';
@@ -18,6 +19,8 @@ import { CaregiverMonthlySummary } from '../../../interfaces/caregiver-report.in
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReportViewComponent implements OnInit {
+  private readonly serverClock = inject(ServerClockService);
+
   private readonly reportState = inject(CaregiverReportState);
   private readonly adminHallState = inject(AdminCommunityHallState);
   private readonly userHallState = inject(CommunityHallState);
@@ -27,8 +30,8 @@ export class ReportViewComponent implements OnInit {
   mode = input.required<CaregiverManagementMode>();
 
   selectedHallId = signal('');
-  selectedYear = signal(new Date().getFullYear());
-  selectedMonth = signal(new Date().getMonth() + 1);
+  selectedYear = signal(this.serverClock.year());
+  selectedMonth = signal(this.serverClock.month());
 
   expandedCaregiverId = signal<string | null>(null);
 
@@ -41,7 +44,7 @@ export class ReportViewComponent implements OnInit {
   readonly committeeId = computed(() => this.committeeState.committee()?.id ?? '');
 
   readonly years = computed(() => {
-    const current = new Date().getFullYear();
+    const current = this.serverClock.year();
     return [current - 1, current, current + 1];
   });
 

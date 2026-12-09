@@ -1,3 +1,4 @@
+import { ServerClockService } from '@/core/services/server-clock.service';
 import { CaregiverManagementMode } from '../../../interfaces/caregiver-management-mode.interface';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Observable, of, switchMap } from 'rxjs';
@@ -32,6 +33,8 @@ interface CaregiverLoadState {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CaregiverRosterComponent implements OnInit {
+  private readonly serverClock = inject(ServerClockService);
+
   private readonly adminState = inject(AdminCaregiverState);
   private readonly userState = inject(CaregiverState);
   private readonly adminHallState = inject(AdminCommunityHallState);
@@ -299,11 +302,6 @@ export class CaregiverRosterComponent implements OnInit {
   }
 
   private todayString(): string {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-
-    return `${year}-${month}-${day}`;
+    return this.serverClock.today();
   }
 }

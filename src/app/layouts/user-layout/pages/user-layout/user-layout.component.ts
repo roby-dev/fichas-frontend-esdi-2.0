@@ -1,6 +1,7 @@
 import { COMMITTEE_ID_KEY } from '@/core/constants/constants';
 import { AuthService } from '@/core/services/auth.service';
 import { WebsocketService } from '@/core/services/socket.service';
+import { ServerClockService } from '@/core/services/server-clock.service';
 import { ChildrenState } from '@/features/children/states/children.state';
 import { CommitteesService } from '@/features/committees/services/committees.service';
 import { AdminCommitteeState } from '@/features/committees/states/admin-committee.state';
@@ -35,6 +36,7 @@ export default class UserLayoutComponent {
   private readonly communityHallState = inject(CommunityHallState);
   private readonly childrenState = inject(ChildrenState);
   private readonly webSocketService = inject(WebsocketService);
+  private readonly serverClock = inject(ServerClockService);
 
   readonly committeeState = inject(CommitteeState);
   readonly userState = inject(UserState);
@@ -131,6 +133,7 @@ export default class UserLayoutComponent {
     this.isLoading.set(true);
     this.loadUser();
     this.connectWebSocket();
+    this.serverClock.sync().subscribe();
 
     this.loadInitialData()
       .pipe(

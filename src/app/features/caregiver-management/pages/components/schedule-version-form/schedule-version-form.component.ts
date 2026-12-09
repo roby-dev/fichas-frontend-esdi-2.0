@@ -1,3 +1,4 @@
+import { ServerClockService } from '@/core/services/server-clock.service';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { ButtonComponent } from '@/features/shared/components/button/button.component';
 import { CommunityHall } from '@/features/community-halls/interfaces/community.interface';
@@ -15,6 +16,8 @@ import { ScheduleSpecialDaysEditorComponent } from '../schedule-special-days-edi
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScheduleVersionFormComponent {
+  private readonly serverClock = inject(ServerClockService);
+
   readonly scheduleState = inject(CaregiverScheduleState);
 
   halls = input.required<CommunityHall[]>();
@@ -112,11 +115,6 @@ export class ScheduleVersionFormComponent {
   }
 
   private todayString(): string {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-
-    return `${year}-${month}-${day}`;
+    return this.serverClock.today();
   }
 }

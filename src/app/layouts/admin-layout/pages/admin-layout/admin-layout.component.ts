@@ -12,6 +12,7 @@ import { LoadingComponent } from '@/features/shared/components/loading/loading.c
 import { AuthService } from '@/core/services/auth.service';
 import { UserState } from '@/features/users/states/user.state';
 import { WebsocketService } from '@/core/services/socket.service';
+import { ServerClockService } from '@/core/services/server-clock.service';
 import { AdminCommitteeState } from '@/features/committees/states/admin-committee.state';
 import { AdminCommunityHallState } from '@/features/community-halls/states/admin-community-hall.state';
 import { AdminChildrenState } from '@/features/children/states/admin-children.state';
@@ -37,6 +38,7 @@ export default class AdminLayoutComponent implements OnInit, OnDestroy {
   private readonly communityHallState = inject(CommunityHallState);
   private readonly childrenState = inject(ChildrenState);
   private readonly webSocketService = inject(WebsocketService);
+  private readonly serverClock = inject(ServerClockService);
 
   readonly committeeState = inject(CommitteeState);
   readonly userState = inject(UserState);
@@ -129,6 +131,7 @@ export default class AdminLayoutComponent implements OnInit, OnDestroy {
     this.isLoading.set(true);
     this.loadUser();
     this.connectWebSocket();
+    this.serverClock.sync().subscribe();
 
     this.loadInitialData()
       .pipe(

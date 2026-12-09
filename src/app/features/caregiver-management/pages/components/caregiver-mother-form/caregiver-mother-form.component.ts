@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, input, output, signal } from '@angular/core';
+import { ServerClockService } from '@/core/services/server-clock.service';
+import { ChangeDetectionStrategy, Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
 import { CommunityHall } from '@/features/community-halls/interfaces/community.interface';
 import {
@@ -29,6 +30,8 @@ interface CaregiverFormModel {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CaregiverMotherFormComponent implements OnInit {
+  private readonly serverClock = inject(ServerClockService);
+
   isLoading = input.required<boolean>();
   caregiver = input<CaregiverMotherResponse | null>(null);
   halls = input<CommunityHall[]>([]);
@@ -109,12 +112,7 @@ export class CaregiverMotherFormComponent implements OnInit {
   }
 
   private todayString(): string {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-
-    return `${year}-${month}-${day}`;
+    return this.serverClock.today();
   }
 
   private optional(value: string): string | undefined {

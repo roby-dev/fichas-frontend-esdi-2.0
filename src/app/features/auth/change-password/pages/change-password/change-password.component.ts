@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '@/core/services/auth.service';
+import { SessionService } from '@/core/services/session.service';
 import { AuthorizationService } from '@/features/auth/services/authorization.service';
 import { catchError, of, tap } from 'rxjs';
 import { InputComponent } from '@/features/shared/components/input/input.component';
@@ -18,6 +19,7 @@ import { SnackbarService } from '@/features/shared/components/snackbar/snackbar.
 export default class ChangePasswordComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly session = inject(SessionService);
   private readonly authorizationService = inject(AuthorizationService);
   private readonly snackbar = inject(SnackbarService);
 
@@ -57,7 +59,7 @@ export default class ChangePasswordComponent {
           this.isLoading.set(false);
           if (res.mustReauthenticate) {
             // Backend killed sessions
-            this.authService.setTokens('', '');
+            this.session.clear();
             this.snackbar.success('Contraseña actualizada. Iniciá sesión nuevamente.');
             this.router.navigate(['/auth/login']);
           } else {
@@ -81,7 +83,7 @@ export default class ChangePasswordComponent {
 
   logout(): void {
     this.authorizationService.logout().subscribe(() => {
-      this.authService.setTokens('', '');
+      this.session.clear();
       this.router.navigate(['/auth/login']);
     });
   }

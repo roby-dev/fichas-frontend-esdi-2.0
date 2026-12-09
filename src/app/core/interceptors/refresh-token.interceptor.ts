@@ -1,57 +1,43 @@
-import { HttpClient, HttpErrorResponse, HttpBackend, type HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, throwError, switchMap } from 'rxjs';
-import { environment } from 'src/environments/environment';
-import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from '../constants/constants';
 import { Router } from '@angular/router';
+import { catchError, map, of, switchMap, throwError } from 'rxjs';
+import { AuthService } from '../services/auth.service';
+import { SessionService } from '../services/session.service';
+import { TokenRefreshService } from '../services/token-refresh.service';
 
+const AUTH_ENDPOINTS = ['/api/v1/auth/login', '/api/v1/auth/refresh'];
+
+/**
+ * Renueva el token ante un 401 y reintenta la petición; solo cierra la sesión si falla la renovación.
+ */
 export const refreshTokenInterceptor: HttpInterceptorFn = (req, next) => {
-  // Usamos HttpBackend para evitar que la llamada de refresh pase por los interceptores
-  const backend = inject(HttpBackend);
-  const http = new HttpClient(backend);
-  const refreshUrl = `${environment.apiUrl}/api/v1/auth/refresh`;
+  const auth = inject(AuthService);
+  const tokenRefresh = inject(TokenRefreshService);
+  const session = inject(SessionService);
   const router = inject(Router);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status !== 401) return throwError(() => error);
-
-      if (req.url === refreshUrl || req.headers.get('x-refresh-retried')) {
-        localStorage.removeItem(ACCESS_TOKEN_KEY);
-        localStorage.removeItem(REFRESH_TOKEN_KEY);
+      if (error.status !== 401 || AUTH_ENDPOINTS.some((endpoint) => req.url.includes(endpoint))) {
         return throwError(() => error);
       }
 
-      const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
-      if (!refreshToken) {
-        // no hay refresh token: limpiar y propagar
-        localStorage.removeItem(ACCESS_TOKEN_KEY);
-        return throwError(() => error);
-      }
+      const storedToken = auth.getToken();
+      const sentWithStoredToken = req.headers.get('Authorization') === `Bearer ${storedToken}`;
+      const accessToken$ =
+        storedToken && !sentWithStoredToken
+          ? of(storedToken)
+          : tokenRefresh.refresh().pipe(map((tokens) => tokens.accessToken));
 
-      return http
-        .post<{ accessToken: string; refreshToken: string }>(refreshUrl, { refreshToken })
-        .pipe(
-          switchMap((response) => {
-            localStorage.setItem(ACCESS_TOKEN_KEY, response.accessToken);
-            localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
-
-            const clonedReq = req.clone({
-              setHeaders: {
-                Authorization: `Bearer ${response.accessToken}`,
-                'x-refresh-retried': 'true',
-              },
-            });
-
-            return next(clonedReq);
-          }),
-          catchError((refreshError: HttpErrorResponse) => {
-            localStorage.removeItem(ACCESS_TOKEN_KEY);
-            localStorage.removeItem(REFRESH_TOKEN_KEY);
-            router.navigate(['/auth']);
-            return throwError(() => refreshError);
-          })
-        );
-    })
+      return accessToken$.pipe(
+        catchError(() => {
+          session.clear();
+          router.navigate(['/auth/login']);
+          return throwError(() => error);
+        }),
+        switchMap((accessToken) => next(req.clone({ setHeaders: { Authorization: `Bearer ${accessToken}` } }))),
+      );
+    }),
   );
 };

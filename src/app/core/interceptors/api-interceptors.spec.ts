@@ -155,6 +155,22 @@ describe('API interceptor chain', () => {
     expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe('old-refresh');
   });
 
+  it('keeps the session and surfaces both original errors when a shared refresh fails with 500', () => {
+    const statuses: number[] = [];
+    http.get(`${api}/a`).subscribe({ error: (err) => statuses.push(err.status) });
+    http.get(`${api}/b`).subscribe({ error: (err) => statuses.push(err.status) });
+    ctrl.expectOne(`${api}/a`).flush(null, unauthorized);
+    ctrl.expectOne(`${api}/b`).flush(null, unauthorized);
+
+    const refreshes = ctrl.match(refreshUrl);
+    expect(refreshes.length).toBe(1);
+    refreshes[0].flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(statuses).toEqual([401, 401]);
+    expect(session.clear).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
   it('refreshes again on the next 401 after a transient refresh failure', () => {
     http.get(`${api}/a`).subscribe({ error: () => undefined });
     ctrl.expectOne(`${api}/a`).flush(null, unauthorized);

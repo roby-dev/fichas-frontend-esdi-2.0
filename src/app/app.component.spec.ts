@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
+import { ToastService } from './features/shared/components/toast/toast.service';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -26,6 +27,30 @@ describe('AppComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('router-outlet')).not.toBeNull();
     expect(compiled.querySelector('app-snackbar')).not.toBeNull();
+  });
+
+  it('should mount the toast host so ToastService messages are visible', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-toast-host')).not.toBeNull();
+  });
+
+  it('should render a success toast shown through ToastService and remove it when closed', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const toasts = TestBed.inject(ToastService);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    const id = toasts.success('Archivo procesado correctamente', undefined, { duration: 0 });
+    fixture.detectChanges();
+
+    expect(compiled.textContent).toContain('Archivo procesado correctamente');
+    expect(compiled.textContent).toContain('Éxito');
+
+    toasts.remove(id);
+    fixture.detectChanges();
+    expect(compiled.textContent).not.toContain('Archivo procesado correctamente');
   });
 
   it('should not show the install sheet by default', () => {

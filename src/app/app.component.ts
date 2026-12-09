@@ -1,10 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SnackbarComponent } from "./features/shared/components/snackbar/snackbar.component";
+import { ToastHostComponent } from './features/shared/components/toast/toast-host/toast-host.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SnackbarComponent],
+  imports: [RouterOutlet, SnackbarComponent, ToastHostComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
 })

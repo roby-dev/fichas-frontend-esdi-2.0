@@ -20,10 +20,18 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('fichas-frontend-2.0');
   });
 
-  it('should render title', () => {
+  it('should render the router outlet and the snackbar', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, fichas-frontend-2.0');
+    expect(compiled.querySelector('router-outlet')).not.toBeNull();
+    expect(compiled.querySelector('app-snackbar')).not.toBeNull();
+  });
+
+  it('should not show the install sheet by default', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).not.toContain('Instalar aplicación');
   });
 });

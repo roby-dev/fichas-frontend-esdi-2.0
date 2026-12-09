@@ -117,6 +117,75 @@ describe('API interceptor chain', () => {
     expect(status).toBe(401);
   });
 
+  it('ends the session when the refresh answers 403', () => {
+    let status = 0;
+    http.get(`${api}/children`).subscribe({ error: (err) => (status = err.status) });
+
+    ctrl.expectOne(`${api}/children`).flush(null, unauthorized);
+    ctrl.expectOne(refreshUrl).flush(null, { status: 403, statusText: 'Forbidden' });
+
+    expect(session.clear).toHaveBeenCalledTimes(1);
+    expect(router.navigate).toHaveBeenCalledOnceWith(['/auth/login']);
+    expect(status).toBe(401);
+  });
+
+  it('keeps the session and surfaces the original error when the refresh answers 500', () => {
+    let status = 0;
+    http.get(`${api}/children`).subscribe({ error: (err) => (status = err.status) });
+
+    ctrl.expectOne(`${api}/children`).flush(null, unauthorized);
+    ctrl.expectOne(refreshUrl).flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(session.clear).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(status).toBe(401);
+    expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe('old-refresh');
+  });
+
+  it('keeps the session and surfaces the original error when the refresh has no network', () => {
+    let status = 0;
+    http.get(`${api}/children`).subscribe({ error: (err) => (status = err.status) });
+
+    ctrl.expectOne(`${api}/children`).flush(null, unauthorized);
+    ctrl.expectOne(refreshUrl).error(new ProgressEvent('error'));
+
+    expect(session.clear).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(status).toBe(401);
+    expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe('old-refresh');
+  });
+
+  it('keeps the session and surfaces both original errors when a shared refresh fails with 500', () => {
+    const statuses: number[] = [];
+    http.get(`${api}/a`).subscribe({ error: (err) => statuses.push(err.status) });
+    http.get(`${api}/b`).subscribe({ error: (err) => statuses.push(err.status) });
+    ctrl.expectOne(`${api}/a`).flush(null, unauthorized);
+    ctrl.expectOne(`${api}/b`).flush(null, unauthorized);
+
+    const refreshes = ctrl.match(refreshUrl);
+    expect(refreshes.length).toBe(1);
+    refreshes[0].flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(statuses).toEqual([401, 401]);
+    expect(session.clear).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('refreshes again on the next 401 after a transient refresh failure', () => {
+    http.get(`${api}/a`).subscribe({ error: () => undefined });
+    ctrl.expectOne(`${api}/a`).flush(null, unauthorized);
+    ctrl.expectOne(refreshUrl).flush(null, { status: 500, statusText: 'Server Error' });
+
+    http.get(`${api}/b`).subscribe();
+    ctrl.expectOne(`${api}/b`).flush(null, unauthorized);
+    ctrl.expectOne(refreshUrl).flush(newTokens);
+    const retry = ctrl.expectOne(`${api}/b`);
+    expect(bearer(retry)).toBe('Bearer new-access');
+    retry.flush('b');
+
+    expect(session.clear).not.toHaveBeenCalled();
+  });
+
   it('ends the session without calling the backend when there is no refresh token', () => {
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     http.get(`${api}/children`).subscribe({ error: () => undefined });

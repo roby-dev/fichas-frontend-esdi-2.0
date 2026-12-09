@@ -8,11 +8,20 @@ import {
 import { HttpEventType } from '@angular/common/http';
 import { AlertSignalsService } from '../../services/alert-signals.service';
 import { AlertSignalChild } from '../../interfaces/alert-signal-child.interface';
+import { BulkUpdateSummary, ImportRejectionCode } from '../../interfaces/bulk-update-response.interface';
 import { CommitteeState } from '@/features/committees/states/committee.state';
 import { ToastService } from '@/features/shared/components/toast/toast.service';
 import { COMMITTEE_CODE_KEY } from '@/core/constants/constants';
 import { AlertSignalCardComponent } from '../../components/alert-signal-card/alert-signal-card.component';
 import { CheckboxGroupComponent, CheckboxOption } from '@/features/shared/components/checkbox-group/checkbox-group.component';
+
+const REJECTION_REASONS: Record<ImportRejectionCode, string> = {
+  HALL_COMMITTEE_MISMATCH: 'con local de otro comité',
+  INVALID_DNI: 'con DNI inválido',
+  PROCESSING_ERROR: 'con error al procesar',
+};
+
+const REJECTION_TOAST_DURATION_MS = 10000;
 
 @Component({
   selector: 'app-alert-signals',
@@ -114,7 +123,7 @@ export default class AlertSignalsComponent {
           this.uploadProgress.set(null);
           this.selectedFile.set(null);
           this.showUpload.set(false);
-          this.toastService.success('Archivo procesado correctamente');
+          this.notifyUploadResult(event.body?.summary);
           this.load();
         }
       },
@@ -124,6 +133,25 @@ export default class AlertSignalsComponent {
         this.toastService.error('Error al procesar el archivo');
       },
     });
+  }
+
+  private notifyUploadResult(summary: BulkUpdateSummary | undefined): void {
+    if (!summary || summary.rejected === 0) {
+      this.toastService.success('Archivo procesado correctamente');
+      return;
+    }
+
+    const reasons = (Object.entries(summary.rejectedByCode) as [ImportRejectionCode, number][])
+      .filter(([, count]) => count > 0)
+      .map(([code, count]) => `${count} ${REJECTION_REASONS[code] ?? code}`)
+      .join(', ');
+    const rejected = summary.rejected === 1 ? '1 rechazada' : `${summary.rejected} rechazadas`;
+
+    this.toastService.warn(
+      `${summary.saved} de ${summary.totalRows} filas guardadas. ${rejected}: ${reasons}.`,
+      'Archivo procesado con filas rechazadas',
+      { duration: REJECTION_TOAST_DURATION_MS },
+    );
   }
 
   toggleUpload(): void {

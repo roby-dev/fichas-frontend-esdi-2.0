@@ -78,3 +78,61 @@ describe('SessionService.clear', () => {
     expect(clearCommittee).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('SessionService.clearCommitteeScope', () => {
+  let session: SessionService;
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    session = TestBed.inject(SessionService);
+  });
+
+  afterEach(() => localStorage.clear());
+
+  it('resets the committee scoped states, caregiver ones included', () => {
+    const scopedStates: Type<{ clear(): void }>[] = [
+      ChildrenState,
+      CommunityHallState,
+      CaregiverState,
+      CaregiverExceptionState,
+      CaregiverMarkState,
+      CaregiverReportState,
+      CaregiverScheduleState,
+    ];
+    const scoped = scopedStates.map((token) => spyOn(TestBed.inject(token), 'clear'));
+
+    session.clearCommitteeScope();
+
+    scoped.forEach((spy) => expect(spy).toHaveBeenCalledTimes(1));
+  });
+
+  it('leaves the admin states untouched', () => {
+    const adminStates: Type<{ clear(): void }>[] = [AdminChildrenState, AdminCommitteeState, AdminCommunityHallState, AdminCaregiverState];
+    const admin = adminStates.map((token) => spyOn(TestBed.inject(token), 'clear'));
+
+    session.clearCommitteeScope();
+
+    admin.forEach((spy) => expect(spy).not.toHaveBeenCalled());
+  });
+
+  it('keeps tokens, the user and the committee selection', () => {
+    [ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, COMMITTEE_ID_KEY, COMMITTEE_NAME_KEY, COMMITTEE_CODE_KEY].forEach((key) =>
+      localStorage.setItem(key, 'value'),
+    );
+    const clearUser = spyOn(TestBed.inject(UserState), 'clearUser');
+    const clearUsers = spyOn(TestBed.inject(UserState), 'clear');
+    const clearCommittee = spyOn(TestBed.inject(CommitteeState), 'clearCommittee');
+
+    session.clearCommitteeScope();
+
+    [ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, COMMITTEE_ID_KEY, COMMITTEE_NAME_KEY, COMMITTEE_CODE_KEY].forEach((key) =>
+      expect(localStorage.getItem(key)).toBe('value'),
+    );
+    expect(clearUser).not.toHaveBeenCalled();
+    expect(clearUsers).not.toHaveBeenCalled();
+    expect(clearCommittee).not.toHaveBeenCalled();
+  });
+});

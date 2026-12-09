@@ -28,13 +28,11 @@ const STORAGE_KEYS = [
   COMMITTEE_CODE_KEY,
 ];
 
-const RESETTABLE_STATES: Type<{ clear(): void }>[] = [
+type ResettableState = Type<{ clear(): void }>;
+
+const COMMITTEE_SCOPED_STATES: ResettableState[] = [
   ChildrenState,
-  AdminChildrenState,
-  AdminCommitteeState,
   CommunityHallState,
-  AdminCommunityHallState,
-  AdminCaregiverState,
   CaregiverState,
   CaregiverExceptionState,
   CaregiverMarkState,
@@ -42,12 +40,28 @@ const RESETTABLE_STATES: Type<{ clear(): void }>[] = [
   CaregiverScheduleState,
 ];
 
+const ADMIN_STATES: ResettableState[] = [
+  AdminChildrenState,
+  AdminCommitteeState,
+  AdminCommunityHallState,
+  AdminCaregiverState,
+];
+
+const RESETTABLE_STATES: ResettableState[] = [...COMMITTEE_SCOPED_STATES, ...ADMIN_STATES];
+
 /**
  * Cierra la sesión local: borra tokens, comité seleccionado y el estado de cada feature.
  */
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private readonly injector = inject(Injector);
+
+  /**
+   * Limpia solo los estados que dependen del comité activo, sin tocar tokens, usuario ni selección.
+   */
+  clearCommitteeScope(): void {
+    COMMITTEE_SCOPED_STATES.forEach((state) => this.injector.get(state).clear());
+  }
 
   /**
    * Limpia por completo la sesión del usuario actual.

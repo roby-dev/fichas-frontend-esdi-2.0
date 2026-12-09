@@ -21,6 +21,10 @@ export class UserCommitteesComponent {
   readonly communityHallState = inject(CommunityHallState);
   readonly childrenState = inject(ChildrenState);
 
+  isActive(membership: CommitteeMembership): boolean {
+    return this.committeeState.committee()?.id === membership.committee.id;
+  }
+
   selectCommittee(membership: CommitteeMembership) {
     this.committeeState.setCommittee(membership.committee);
     forkJoin([

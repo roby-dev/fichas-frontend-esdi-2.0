@@ -1,29 +1,22 @@
-import { ChildrenState } from '@/features/children/states/children.state';
 import { CommitteeMembership } from '@/features/committees/interfaces/committee-membership.interface';
+import { CommitteeSwitchService } from '@/features/committees/services/committee-switch.service';
 import { CommitteesService } from '@/features/committees/services/committees.service';
 import { CommitteeState } from '@/features/committees/states/committee.state';
-import { CommunityHallState } from '@/features/community-halls/states/community-hall.state';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { of } from 'rxjs';
 import { UserCommitteesComponent } from './user-committees.component';
 
 describe('UserCommitteesComponent', () => {
   const north = { id: 'm-1', committee: { id: 'c-1', name: 'Comité Norte', committeeId: 'CG-1' } } as unknown as CommitteeMembership;
   const south = { id: 'm-2', committee: { id: 'c-2', name: 'Comité Sur', committeeId: 'CG-2' } } as unknown as CommitteeMembership;
 
-  const loadCommunityHalls = jasmine.createSpy('loadCommunityHalls').and.returnValue(of([]));
-  const loadChildren = jasmine.createSpy('loadChildren').and.returnValue(of([]));
-  const navigate = jasmine.createSpy('navigate');
+  const switchTo = jasmine.createSpy('switchTo');
 
   function createComponent() {
     TestBed.configureTestingModule({
       imports: [UserCommitteesComponent],
       providers: [
         { provide: CommitteesService, useValue: {} },
-        { provide: CommunityHallState, useValue: { loadCommunityHalls } },
-        { provide: ChildrenState, useValue: { loadChildren } },
-        { provide: Router, useValue: { navigate } },
+        { provide: CommitteeSwitchService, useValue: { switchTo } },
       ],
     });
     const state = TestBed.inject(CommitteeState);
@@ -36,9 +29,7 @@ describe('UserCommitteesComponent', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    loadCommunityHalls.calls.reset();
-    loadChildren.calls.reset();
-    navigate.calls.reset();
+    switchTo.calls.reset();
   });
 
   afterEach(() => TestBed.resetTestingModule());
@@ -62,16 +53,13 @@ describe('UserCommitteesComponent', () => {
     expect(buttons[1].hasAttribute('aria-current')).toBeFalse();
   });
 
-  it('switches committee, reloads halls and children and lands on the dashboard when a button is clicked', () => {
+  it('switches through the shared committee switch when a button is clicked', () => {
     const fixture = createComponent();
     const buttons = fixture.nativeElement.querySelectorAll('li button') as NodeListOf<HTMLButtonElement>;
 
     buttons[1].click();
 
-    expect(TestBed.inject(CommitteeState).committee()?.id).toBe('c-2');
-    expect(loadCommunityHalls).toHaveBeenCalledTimes(1);
-    expect(loadChildren).toHaveBeenCalledTimes(1);
-    expect(navigate).toHaveBeenCalledWith(['/user/dashboard']);
+    expect(switchTo).toHaveBeenCalledOnceWith(south.committee);
   });
 
   it('shows the empty message when the user has no committees', () => {

@@ -189,7 +189,7 @@ export default class UserLayoutComponent {
   private connectWebSocket() {
     const token = localStorage.getItem('access_token');
     if (token) {
-      this.webSocketService.connect(token);
+      this.webSocketService.connect();
     }
   }
 

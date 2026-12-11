@@ -14,9 +14,9 @@ export class ToastHostComponent {
   positions = ['top-right', 'top-left', 'top-center', 'bottom-right', 'bottom-left', 'bottom-center'] as const;
 
   positionClasses: Record<string, string> = {
-    'top-right': 'top-6 right-6',
-    'top-left': 'top-6 left-6',
-    'top-center': 'top-6 left-1/2 -translate-x-1/2',
+    'top-right': 'top-20 right-6',
+    'top-left': 'top-20 left-6',
+    'top-center': 'top-20 left-1/2 -translate-x-1/2',
     'bottom-right': 'bottom-6 right-6',
     'bottom-left': 'bottom-6 left-6',
     'bottom-center': 'bottom-6 left-1/2 -translate-x-1/2',
